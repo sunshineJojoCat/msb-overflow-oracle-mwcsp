@@ -15,6 +15,8 @@ from qiskit.circuit import ParameterVector
 from qiskit_aer import AerSimulator
 from scipy.optimize import minimize
 
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
+
 # ─────────────────────────────────────────────
 #  Paper Topologies Definition
 # ─────────────────────────────────────────────
@@ -132,7 +134,7 @@ def run_qaoa(num_q, h, J, p, shots=2048, max_iter=200):
             {gamma[i]: g_vals[i] for i in range(p)} |
             {beta[i]:  b_vals[i] for i in range(p)}
         )
-        job    = simulator.run(bound, shots=1024)
+        job    = simulator.run(bound, shots=1024, seed_simulator=SEED)
         counts = job.result().get_counts()
         total = 0
         total_shots = sum(counts.values())
@@ -153,7 +155,7 @@ def run_qaoa(num_q, h, J, p, shots=2048, max_iter=200):
         {gamma[i]: best_g[i] for i in range(p)} |
         {beta[i]:  best_b[i] for i in range(p)}
     )
-    job    = simulator.run(bound, shots=shots)
+    job    = simulator.run(bound, shots=shots, seed_simulator=SEED)
     return job.result().get_counts()
 
 def decode_one_hot(bitstring, n, K):

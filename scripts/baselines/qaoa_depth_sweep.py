@@ -18,18 +18,18 @@ sys.path.insert(0, sys.path[0])  # ensure local dir is on path
 from simulate_qaoa_paper_topologies import build_ising, brute_force_mwcsp
 
 # ── Topologies ──────────────────────────────────────────────────
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from benchmarks import TOPOLOGIES  # noqa: E402
+
+
 def get_paper_topologies():
-    return {
-        "Weighted Triangle": {"N": 3, "edges": [(0, 1, 1), (1, 2, 2), (2, 0, 3)]},
-        "Heavy Star S4":     {"N": 4, "edges": [(0, 1, 4), (0, 2, 2), (0, 3, 5)]},
-        "Diagonal Square":   {"N": 4, "edges": [(0, 1, 2), (1, 2, 3), (2, 3, 2), (3, 0, 3), (0, 2, 10)]},
-        "Frustrated K4":     {"N": 4, "edges": [(0, 1, 4), (0, 2, 5), (0, 3, 3), (1, 2, 6), (1, 3, 2), (2, 3, 4)]},
-        "Path P5":           {"N": 5, "edges": [(0, 1, 3), (1, 2, 7), (2, 3, 2), (3, 4, 6)]},
-    }
+    return {n.replace("$", ""): {"N": N, "edges": E} for n, N, _, E in TOPOLOGIES}
 
 # ── Transpiler ──────────────────────────────────────────────────
 PM = generate_preset_pass_manager(
     optimization_level=3,
+    seed_transpiler=2026,
     basis_gates=['cx', 'id', 'rz', 'sx', 'x']
 )
 

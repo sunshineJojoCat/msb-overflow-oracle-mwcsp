@@ -1,0 +1,464 @@
+[
+ {
+  "N": 6,
+  "seed": 11,
+  "E": 15,
+  "W": 62,
+  "S": 7,
+  "T": 57,
+  "R_max": 8,
+  "Min Width": {
+   "qubits": 21,
+   "depth": 11554,
+   "cx": 5681,
+   "T": 8533,
+   "T_depth": 5497,
+   "rotations": 18
+  },
+  "Min Depth": {
+   "qubits": 35,
+   "depth": 11086,
+   "cx": 5501,
+   "T": 8295,
+   "T_depth": 5305,
+   "rotations": 18
+  },
+  "Balanced": {
+   "qubits": 26,
+   "depth": 11419,
+   "cx": 5765,
+   "T": 8501,
+   "T_depth": 5397,
+   "rotations": 18
+  }
+ },
+ {
+  "N": 6,
+  "seed": 23,
+  "E": 15,
+  "W": 79,
+  "S": 8,
+  "T": 72,
+  "R_max": 8,
+  "Min Width": {
+   "qubits": 22,
+   "depth": 18437,
+   "cx": 8705,
+   "T": 13437,
+   "T_depth": 8372,
+   "rotations": 18
+  },
+  "Min Depth": {
+   "qubits": 36,
+   "depth": 17927,
+   "cx": 8525,
+   "T": 13197,
+   "T_depth": 8155,
+   "rotations": 18
+  },
+  "Balanced": {
+   "qubits": 27,
+   "depth": 18248,
+   "cx": 8789,
+   "T": 13403,
+   "T_depth": 8246,
+   "rotations": 18
+  }
+ },
+ {
+  "N": 8,
+  "seed": 11,
+  "E": 20,
+  "W": 97,
+  "S": 8,
+  "T": 91,
+  "R_max": 25,
+  "Min Width": {
+   "qubits": 26,
+   "depth": 23899,
+   "cx": 11405,
+   "T": 17547,
+   "T_depth": 10911,
+   "rotations": 24
+  },
+  "Min Depth": {
+   "qubits": 45,
+   "depth": 23291,
+   "cx": 11117,
+   "T": 17237,
+   "T_depth": 10611,
+   "rotations": 24
+  },
+  "Balanced": {
+   "qubits": 32,
+   "depth": 23665,
+   "cx": 11457,
+   "T": 17517,
+   "T_depth": 10720,
+   "rotations": 24
+  }
+ },
+ {
+  "N": 8,
+  "seed": 23,
+  "E": 20,
+  "W": 97,
+  "S": 8,
+  "T": 91,
+  "R_max": 25,
+  "Min Width": {
+   "qubits": 26,
+   "depth": 24916,
+   "cx": 11847,
+   "T": 18245,
+   "T_depth": 11347,
+   "rotations": 24
+  },
+  "Min Depth": {
+   "qubits": 45,
+   "depth": 24311,
+   "cx": 11559,
+   "T": 17939,
+   "T_depth": 11049,
+   "rotations": 24
+  },
+  "Balanced": {
+   "qubits": 32,
+   "depth": 24732,
+   "cx": 11907,
+   "T": 18217,
+   "T_depth": 11147,
+   "rotations": 24
+  }
+ },
+ {
+  "N": 10,
+  "seed": 11,
+  "E": 24,
+  "W": 115,
+  "S": 8,
+  "T": 110,
+  "R_max": 77,
+  "Min Width": {
+   "qubits": 30,
+   "depth": 27552,
+   "cx": 13329,
+   "T": 20455,
+   "T_depth": 12773,
+   "rotations": 30
+  },
+  "Min Depth": {
+   "qubits": 53,
+   "depth": 27106,
+   "cx": 12981,
+   "T": 20097,
+   "T_depth": 12401,
+   "rotations": 30
+  },
+  "Balanced": {
+   "qubits": 37,
+   "depth": 27427,
+   "cx": 13385,
+   "T": 20435,
+   "T_depth": 12506,
+   "rotations": 30
+  }
+ },
+ {
+  "N": 10,
+  "seed": 23,
+  "E": 24,
+  "W": 146,
+  "S": 9,
+  "T": 141,
+  "R_max": 77,
+  "Min Width": {
+   "qubits": 31,
+   "depth": 38274,
+   "cx": 17975,
+   "T": 28153,
+   "T_depth": 16888,
+   "rotations": 30
+  },
+  "Min Depth": {
+   "qubits": 54,
+   "depth": 37913,
+   "cx": 17623,
+   "T": 27791,
+   "T_depth": 16534,
+   "rotations": 30
+  },
+  "Balanced": {
+   "qubits": 38,
+   "depth": 38345,
+   "cx": 18035,
+   "T": 28113,
+   "T_depth": 16632,
+   "rotations": 30
+  }
+ },
+ {
+  "N": 12,
+  "seed": 11,
+  "E": 29,
+  "W": 139,
+  "S": 9,
+  "T": 135,
+  "R_max": 233,
+  "Min Width": {
+   "qubits": 35,
+   "depth": 48155,
+   "cx": 22449,
+   "T": 35319,
+   "T_depth": 20964,
+   "rotations": 36
+  },
+  "Min Depth": {
+   "qubits": 63,
+   "depth": 47521,
+   "cx": 22021,
+   "T": 34879,
+   "T_depth": 20520,
+   "rotations": 36
+  },
+  "Balanced": {
+   "qubits": 42,
+   "depth": 47646,
+   "cx": 22561,
+   "T": 35255,
+   "T_depth": 20611,
+   "rotations": 36
+  }
+ },
+ {
+  "N": 12,
+  "seed": 23,
+  "E": 29,
+  "W": 147,
+  "S": 9,
+  "T": 144,
+  "R_max": 233,
+  "Min Width": {
+   "qubits": 35,
+   "depth": 48320,
+   "cx": 22533,
+   "T": 35453,
+   "T_depth": 20989,
+   "rotations": 36
+  },
+  "Min Depth": {
+   "qubits": 63,
+   "depth": 47712,
+   "cx": 22105,
+   "T": 35023,
+   "T_depth": 20573,
+   "rotations": 36
+  },
+  "Balanced": {
+   "qubits": 42,
+   "depth": 48223,
+   "cx": 22657,
+   "T": 35429,
+   "T_depth": 20695,
+   "rotations": 36
+  }
+ },
+ {
+  "N": 20,
+  "seed": 11,
+  "E": 48,
+  "W": 267,
+  "S": 10,
+  "T": 267,
+  "R_max": 18933,
+  "Min Width": {
+   "qubits": 52,
+   "depth": 100165,
+   "cx": 45915,
+   "T": 73465,
+   "T_depth": 41682,
+   "rotations": 60
+  },
+  "Min Depth": {
+   "qubits": 99,
+   "depth": 99344,
+   "cx": 45195,
+   "T": 72753,
+   "T_depth": 40948,
+   "rotations": 60
+  },
+  "Balanced": {
+   "qubits": 62,
+   "depth": 99341,
+   "cx": 46083,
+   "T": 73417,
+   "T_depth": 41056,
+   "rotations": 60
+  }
+ },
+ {
+  "N": 20,
+  "seed": 23,
+  "E": 48,
+  "W": 263,
+  "S": 10,
+  "T": 263,
+  "R_max": 18933,
+  "Min Width": {
+   "qubits": 52,
+   "depth": 110549,
+   "cx": 50455,
+   "T": 81048,
+   "T_depth": 45598,
+   "rotations": 60
+  },
+  "Min Depth": {
+   "qubits": 99,
+   "depth": 109989,
+   "cx": 49735,
+   "T": 80356,
+   "T_depth": 44841,
+   "rotations": 60
+  },
+  "Balanced": {
+   "qubits": 62,
+   "depth": 109945,
+   "cx": 50643,
+   "T": 81002,
+   "T_depth": 44920,
+   "rotations": 60
+  }
+ },
+ {
+  "N": 50,
+  "seed": 11,
+  "E": 120,
+  "W": 655,
+  "S": 11,
+  "T": 655,
+  "R_max": 271672465534,
+  "Min Width": {
+   "qubits": 113,
+   "depth": 306206,
+   "cx": 138073,
+   "T": 224781,
+   "T_depth": 121668,
+   "rotations": 150
+  },
+  "Min Depth": {
+   "qubits": 232,
+   "depth": 305439,
+   "cx": 136249,
+   "T": 223075,
+   "T_depth": 119782,
+   "rotations": 150
+  },
+  "Balanced": {
+   "qubits": 128,
+   "depth": 304650,
+   "cx": 138395,
+   "T": 224699,
+   "T_depth": 119884,
+   "rotations": 150
+  }
+ },
+ {
+  "N": 50,
+  "seed": 23,
+  "E": 120,
+  "W": 671,
+  "S": 11,
+  "T": 671,
+  "R_max": 271672465534,
+  "Min Width": {
+   "qubits": 113,
+   "depth": 336949,
+   "cx": 151605,
+   "T": 247409,
+   "T_depth": 133557,
+   "rotations": 150
+  },
+  "Min Depth": {
+   "qubits": 232,
+   "depth": 336773,
+   "cx": 149781,
+   "T": 245697,
+   "T_depth": 131667,
+   "rotations": 150
+  },
+  "Balanced": {
+   "qubits": 128,
+   "depth": 335916,
+   "cx": 151897,
+   "T": 247277,
+   "T_depth": 131680,
+   "rotations": 150
+  }
+ },
+ {
+  "N": 100,
+  "seed": 11,
+  "E": 240,
+  "W": 1326,
+  "S": 12,
+  "T": 1326,
+  "R_max": 230184985546932386529280,
+  "Min Width": {
+   "qubits": 214,
+   "depth": 827892,
+   "cx": 365885,
+   "T": 606387,
+   "T_depth": 313653,
+   "rotations": 300
+  },
+  "Min Depth": {
+   "qubits": 453,
+   "depth": 828355,
+   "cx": 362221,
+   "T": 603011,
+   "T_depth": 309774,
+   "rotations": 300
+  },
+  "Balanced": {
+   "qubits": 236,
+   "depth": 825480,
+   "cx": 366325,
+   "T": 606249,
+   "T_depth": 309838,
+   "rotations": 300
+  }
+ },
+ {
+  "N": 100,
+  "seed": 23,
+  "E": 240,
+  "W": 1319,
+  "S": 12,
+  "T": 1319,
+  "R_max": 230184985546932386529280,
+  "Min Width": {
+   "qubits": 214,
+   "depth": 851236,
+   "cx": 375837,
+   "T": 623445,
+   "T_depth": 322018,
+   "rotations": 300
+  },
+  "Min Depth": {
+   "qubits": 453,
+   "depth": 851876,
+   "cx": 372173,
+   "T": 620035,
+   "T_depth": 318132,
+   "rotations": 300
+  },
+  "Balanced": {
+   "qubits": 236,
+   "depth": 848772,
+   "cx": 376253,
+   "T": 623237,
+   "T_depth": 318210,
+   "rotations": 300
+  }
+ }
+]

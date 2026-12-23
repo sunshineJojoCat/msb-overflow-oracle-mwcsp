@@ -4,7 +4,7 @@ extend_table_scaling.py — Empirical scaling beyond the N=3..5 paper benchmark.
 Generates random connected weighted graphs at moderate density (E ~ 2.4*N) for
 N in {6, 8, 10, 12}, K=3, integer weights in [1, 10]. For each (N, seed) pair
 it builds all three oracle variants (Min Width, Min Depth, Balanced), transpiles
-through Qiskit's preset pass manager (basis {cx,id,rz,sx,x}, optimization_level=3),
+through Qiskit's preset pass manager (basis {cx,id,rz,sx,x}, optimization_level=3, seed_transpiler=SEED),
 and prints qubits + transpiled depth. Two seeds per N to surface variance.
 
 Run:  .venv/bin/python -u extend_table_scaling.py
@@ -22,6 +22,8 @@ from verify_table2 import (
     create_min_width_oracle, create_min_depth_oracle, create_balanced_oracle,
     classical_best_score, belletti_auto_chunk_size, BASIS_GATES,
 )
+
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
 
 
 def random_connected_weighted_graph(N: int, target_E: int, seed: int,
@@ -69,9 +71,9 @@ def main():
             qc_md  = create_min_depth_oracle(N, K, edges, target, 1)
             qc_bal = create_balanced_oracle(N, K, edges, C, target, 1)
 
-            t_mw  = transpile(qc_mw,  basis_gates=BASIS_GATES, optimization_level=3)
-            t_md  = transpile(qc_md,  basis_gates=BASIS_GATES, optimization_level=3)
-            t_bal = transpile(qc_bal, basis_gates=BASIS_GATES, optimization_level=3)
+            t_mw  = transpile(qc_mw,  basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
+            t_md  = transpile(qc_md,  basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
+            t_bal = transpile(qc_bal, basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
             elapsed = time.time() - t0
 
             print(f"{N:<3} {E:<4} {seed:<5} {W_max:<6} {S:<3} {C:<4} "

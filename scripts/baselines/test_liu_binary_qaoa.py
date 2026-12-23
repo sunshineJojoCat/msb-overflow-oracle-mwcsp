@@ -36,8 +36,8 @@ TOPOS = {
 # ── Ising Builder (Liu bit-wise + weighted) ─────────────────────
 def build_liu_ising(N, edges):
     """
-    Collision: w * sum_b (1 + Z_{ub} Z_{vb}) / 2   (penalise matching bits)
-    Invalid:   A * x_{i0} x_{i1}  for each node     (penalise state '11')
+    Collision: w * sum_b (1 + Z_{ub} Z_{vb}) / 2   (penalize matching bits)
+    Invalid:   A * x_{i0} x_{i1}  for each node     (penalize state '11')
     """
     h, J = {}, {}
 
@@ -106,6 +106,7 @@ def ising_energy(bs, h, J):
 # ── Transpile metrics ──────────────────────────────────────────
 PM = generate_preset_pass_manager(
     optimization_level=3,
+    seed_transpiler=2026,
     basis_gates=['cx','id','rz','sx','x']
 )
 

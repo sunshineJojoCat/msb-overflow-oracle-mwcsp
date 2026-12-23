@@ -2,7 +2,7 @@
 belletti_vs_state_prep.py - Three-way comparison on the UNWEIGHTED graph
 K-coloring decision problem, all methods run end-to-end and measured:
 
-  (A) Belletti orig: Hadamard init + per-node invalid-colour checker +
+  (A) Belletti orig: Hadamard init + per-node invalid-color checker +
       per-edge collision detector + global MCX over |V|+|E| flags + Boolean
       diffusion.
 
@@ -17,7 +17,7 @@ K-coloring decision problem, all methods run end-to-end and measured:
       configured for the unweighted problem (weights = 1, target = |E|).
 
 All three are measured at the empirically-optimal Grover iteration count
-R = floor((pi/4) * sqrt(K^N / |S*|)) per topology and the proper-colouring
+R = floor((pi/4) * sqrt(K^N / |S*|)) per topology and the proper-coloring
 rate is computed from 2048 noise-free shots.
 """
 import math
@@ -31,6 +31,8 @@ from qiskit_aer import AerSimulator
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "reproducibility"))
 from verify_table2 import create_min_width_oracle  # noqa: E402
+
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
 
 BASIS = ["cx", "id", "rz", "sx", "x"]
 K = 3
@@ -156,8 +158,8 @@ def optimal_grover_R(N, M):
 # ============ Measurement helper ==========================================
 def measure(qc, edges, q=2):
     sim = AerSimulator()
-    qc_t = transpile(qc, sim, basis_gates=BASIS, optimization_level=3)
-    counts = sim.run(qc_t, shots=SHOTS).result().get_counts()
+    qc_t = transpile(qc, sim, basis_gates=BASIS, optimization_level=3, seed_transpiler=SEED)
+    counts = sim.run(qc_t, shots=SHOTS, seed_simulator=SEED).result().get_counts()
     proper = 0
     for bs, c in counts.items():
         bs_clean = bs.replace(" ", "")[::-1]
@@ -170,13 +172,10 @@ def measure(qc, edges, q=2):
 
 
 # ============ Driver =====================================================
-TOPOLOGIES = [
-    ("Triangle",      3, [(0,1),(1,2),(0,2)]),
-    ("Star $S_4$",    4, [(0,1),(0,2),(0,3)]),
-    ("Diag Square",   4, [(0,1),(1,2),(2,3),(0,3),(0,2)]),
-    ("Path $P_5$",    5, [(0,1),(1,2),(2,3),(3,4)]),
-    ("Frustrated $K_4$", 4, [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]),
-]
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from benchmarks import TOPOLOGIES as _WEIGHTED  # noqa: E402
+TOPOLOGIES = [(n, N, [(u, v) for u, v, _ in E]) for n, N, _, E in _WEIGHTED]
 
 
 def sweep_R(oracle_fn, N, edges, R_max=6):

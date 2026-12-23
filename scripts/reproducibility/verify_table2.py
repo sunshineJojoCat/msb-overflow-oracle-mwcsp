@@ -14,6 +14,8 @@ import numpy as np
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, transpile
 from qiskit_aer import AerSimulator
 
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
+
 
 # ---------- Subcircuits (copied verbatim from tqe_experimental_results.py) ----------
 def _create_superposition_subcircuit(M, n_qubits):
@@ -51,6 +53,7 @@ def _create_superposition_subcircuit(M, n_qubits):
         for t_h in range(l[m], l[m+1]):
             qc.ch(l[m+1], t_h)
         qc.x(l[m+1])
+        M_prev += 2**l[m]
     return qc
 
 
@@ -334,13 +337,9 @@ def classical_best_score(N, K, edges):
 
 
 # ---------- Benchmark topologies (copied from tqe_experimental_results.py) ----------
-TOPOLOGIES = [
-    ('Triangle',         3, 3, [(0,1,1),(1,2,2),(0,2,3)]),
-    ('Star $S_4$',       4, 3, [(0,1,4),(0,2,2),(0,3,5)]),
-    ('Diag Square',      4, 3, [(0,1,2),(1,2,2),(2,3,2),(3,0,2),(0,2,10)]),
-    ('Path $P_5$',       5, 3, [(0,1,3),(1,2,7),(2,3,2),(3,4,6)]),
-    ('Frustrated $K_4$', 4, 3, [(0,1,10),(0,2,10),(0,3,10),(1,2,10),(1,3,10),(2,3,2)]),
-]
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from benchmarks import TOPOLOGIES  # noqa: E402
 
 BASIS_GATES = ['cx', 'id', 'rz', 'sx', 'x']
 
@@ -370,9 +369,9 @@ def run(target_strategy: str, depth_kind: str):
         if depth_kind == 'raw':
             d_mw, d_md, d_bal = qc_mw.depth(), qc_md.depth(), qc_bal.depth()
         elif depth_kind == 'transpiled':
-            t_mw  = transpile(qc_mw,  backend, basis_gates=BASIS_GATES, optimization_level=3)
-            t_md  = transpile(qc_md,  backend, basis_gates=BASIS_GATES, optimization_level=3)
-            t_bal = transpile(qc_bal, backend, basis_gates=BASIS_GATES, optimization_level=3)
+            t_mw  = transpile(qc_mw,  backend, basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
+            t_md  = transpile(qc_md,  backend, basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
+            t_bal = transpile(qc_bal, backend, basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
             d_mw, d_md, d_bal = t_mw.depth(), t_md.depth(), t_bal.depth()
         else:
             raise ValueError(depth_kind)

@@ -9,8 +9,8 @@ topologies used for Table 2 (`tab:results_n`). We report:
   - transpiled depth on the same basis gate set as our MSB-Overflow oracle
     (cx, id, rz, sx, x; optimization_level = 3)
 
-Belletti's oracle is unweighted: it phase-marks colourings whose every edge
-satisfies C(u) != C(v) AND whose every node holds a valid colour (no phantom
+Belletti's oracle is unweighted: it phase-marks colorings whose every edge
+satisfies C(u) != C(v) AND whose every node holds a valid color (no phantom
 state outside [0, K-1]). It cannot represent the MWCSP target T, so the table
 in the paper only compares resource consumption per Grover iteration; we do not
 attempt to compare solution quality on Frustrated K4 since Belletti returns
@@ -22,11 +22,17 @@ import math
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, transpile
 from qiskit_aer import AerSimulator
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from benchmarks import TOPOLOGIES  # noqa: E402
+
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
+
 BASIS = ["cx", "id", "rz", "sx", "x"]
 
 
 def belletti_oracle(N, K, edges, grover_iterations=1):
-    """Build a Belletti-style Boolean Grover oracle on N nodes, K colours.
+    """Build a Belletti-style Boolean Grover oracle on N nodes, K colors.
 
     Layout:
       - coloring register: Nq qubits (q = ceil(log2 K))
@@ -36,7 +42,7 @@ def belletti_oracle(N, K, edges, grover_iterations=1):
 
     Per Grover iteration:
       1. Generic Hadamard init H^otimes(Nq)        (only on first iteration)
-      2. For each node, set node_valid[v] = 1 iff colour register is in [0, K-1].
+      2. For each node, set node_valid[v] = 1 iff color register is in [0, K-1].
          For K=3, q=2 this means flag if reg != |11>. We use one MCX (on the
          two qubits) controlled on the not-pattern to flip the ancilla,
          consistent with the per-node invalid checker described in Belletti
@@ -64,7 +70,7 @@ def belletti_oracle(N, K, edges, grover_iterations=1):
     qc.h(coloring)
     qc.x(phase_anc[0]); qc.h(phase_anc[0])  # prepare |->
 
-    # We treat colour value c >= K as the phantom set. For K=3, q=2 the only
+    # We treat color value c >= K as the phantom set. For K=3, q=2 the only
     # phantom is |11>. We flip node_anc[v] when the node register is NOT a
     # phantom, i.e. node_anc[v] starts as 1 and is undone whenever the register
     # is exactly |11>.
@@ -139,13 +145,7 @@ def belletti_oracle(N, K, edges, grover_iterations=1):
 
 
 def main():
-    topologies = {
-        "Triangle":         {"N": 3, "edges": [(0, 1, 1), (1, 2, 2), (0, 2, 3)]},
-        "Star S4":          {"N": 4, "edges": [(0, 1, 4), (0, 2, 2), (0, 3, 5)]},
-        "Diag Square":      {"N": 4, "edges": [(0, 1, 1), (1, 2, 2), (2, 3, 3), (0, 3, 4), (0, 2, 10)]},
-        "Path P5":          {"N": 5, "edges": [(0, 1, 3), (1, 2, 7), (2, 3, 2), (3, 4, 6)]},
-        "Frustrated K4":    {"N": 4, "edges": [(0, 1, 4), (0, 2, 5), (0, 3, 3), (1, 2, 6), (1, 3, 2), (2, 3, 4)]},
-    }
+    topologies = {n.replace("$", ""): {"N": N, "edges": E} for n, N, _, E in TOPOLOGIES}
     K = 3
     sim = AerSimulator()
 
@@ -156,7 +156,7 @@ def main():
         qc = belletti_oracle(N, K, edges, grover_iterations=1)
         qubits = qc.num_qubits
         d_pre = qc.depth()
-        qc_t = transpile(qc, sim, basis_gates=BASIS, optimization_level=3)
+        qc_t = transpile(qc, sim, basis_gates=BASIS, optimization_level=3, seed_transpiler=SEED)
         d_post = qc_t.depth()
         print(f"{name:<16} | ({N},{len(edges)})  | {qubits:<6} | {d_pre:<22} | {d_post}")
 

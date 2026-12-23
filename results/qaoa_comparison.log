@@ -1,0 +1,8 @@
+start 19:34:22
+Triangle           Grover P=0.9904 gates=1011 | XY p7 best=0.9983 median=0.7403 gates=1183 evals=68044 | X p7 best by lambda 5.0:0.123 10.0:0.332 15.0:0.545 30.0:0.548
+Star S_4           Grover P=0.9759 gates=1274 | XY p7 best=0.9781 median=0.6292 gates=1569 evals=62350 | X p7 best by lambda 5.0:0.764 10.0:0.298 15.0:0.196 30.0:0.560
+Diag Square        Grover P=0.9634 gates=5470 | XY p7 best=0.4867 median=0.3669 gates=1675 evals=63608 | X p7 best by lambda 5.0:0.166 10.0:0.089 15.0:0.068 30.0:0.029
+Path P_5           Grover P=0.9647 gates=3994 | XY p7 best=0.9881 median=0.4390 gates=1940 evals=63536 | X p7 best by lambda 5.0:0.701 10.0:0.239 15.0:0.262 30.0:0.109
+Frustrated K_4     Grover P=0.9634 gates=11236 | XY p7 best=0.9892 median=0.4397 gates=1705 evals=91725 | X p7 best by lambda 5.0:0.171 10.0:0.105 15.0:0.025 30.0:0.097
+wrote journal-revision/results/qaoa_comparison.json  [absolute path shortened on 2026-11-29; the file has since moved to results/]
+end 21:10:05

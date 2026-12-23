@@ -4,7 +4,7 @@ model and compare against the ideal (noiseless) baseline.
 
 Outputs: a Markdown table summarising P(measure global optimum) per topology
 under {ideal, 0.25x Heron, 1.0x Heron, 4.0x Heron} CX-error rates. The scaling
-sweeps both depolarising and thermal-relaxation channels together.
+scales the gate depolarizing errors only (no thermal relaxation, no readout error).
 
 Run:  .venv/bin/python noisy_simulation.py
 """
@@ -16,6 +16,8 @@ from qiskit_aer import AerSimulator
 from qiskit_aer.noise import (
     NoiseModel, depolarizing_error, thermal_relaxation_error,
 )
+
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
 
 from verify_table2 import (
     create_min_width_oracle, classical_best_score, TOPOLOGIES, BASIS_GATES,
@@ -40,11 +42,11 @@ X_ERR_BASE    = 2e-4
 def build_noise_model(scale: float) -> NoiseModel:
     """Heron-class noise model with all gate errors scaled by `scale`.
 
-    Uses depolarising error only (simpler than composing with thermal
+    Uses depolarizing error only (simpler than composing with thermal
     relaxation, which occasionally trips Aer's eigensystem solver at
     Heron-scale parameters). Thermal relaxation effects would dominate
     only at depths far beyond what these benchmarks reach within a
-    single Grover iteration; the depolarising channel captures the
+    single Grover iteration; the depolarizing channel captures the
     leading per-gate error budget that matters here.
 
     `scale=0` -> ideal; `scale=1` -> Heron baseline; `scale>1` -> noisier."""
@@ -78,26 +80,33 @@ def run_one(topo_name, N, K, edges, scale, shots=4096):
     qc = create_min_width_oracle(N, K, edges, target, grover_iterations=1)
     nm = build_noise_model(scale)
     sim = AerSimulator(noise_model=nm) if scale > 0 else AerSimulator()
-    tqc = transpile(qc, sim, basis_gates=BASIS_GATES, optimization_level=3)
-    result = sim.run(tqc, shots=shots).result()
+    tqc = transpile(qc, sim, basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
+    result = sim.run(tqc, shots=shots, seed_simulator=SEED).result()
     counts = result.get_counts()
 
-    # Sum probability mass over all configurations achieving the optimal score.
+    return p_optimal_from_counts(counts, N, K, edges, target)
+
+
+def p_optimal_from_counts(counts: dict, N: int, K: int, edges, target: int) -> float:
+    """Fraction of shots that decode to a globally optimal coloring."""
     q_per_node = math.ceil(math.log2(K)) if K > 1 else 1
-    p_optimal = 0.0
+    shots = sum(counts.values())
+    hits = 0
     for bs, c in counts.items():
         colors = coloring_from_bitstring(bs, N, q_per_node)
+        if any(c >= K for c in colors):
+            continue
         score = sum(w for u, v, w in edges if colors[u] != colors[v])
         if score == target:
-            p_optimal += c / shots
-    return p_optimal
+            hits += c
+    return hits / shots
 
 
 def main():
     import sys
     print("\n=== Min Width oracle under IBM Heron-class noise ===", flush=True)
-    print(f"Baseline params: T1={T1_BASE_NS/1000:.0f}us, T2={T2_BASE_NS/1000:.0f}us, "
-          f"CX time={CX_TIME_NS:.0f}ns, CX err={CX_ERR_BASE:.1e}\n", flush=True)
+    print(f"Gate depolarizing only (no T1/T2 idle noise, no readout error): "
+          f"CX err={CX_ERR_BASE:.1e}, 1q err={SX_ERR_BASE:.1e}\n", flush=True)
     print(f"{'Graph':<22} {'Depth':<8} {'P_opt(ideal)':<14} "
           f"{'P_opt(0.25x)':<14} {'P_opt(1x)':<12} {'P_opt(4x)':<12}", flush=True)
     print('-' * 88, flush=True)
@@ -113,7 +122,7 @@ def main():
             continue
         # Get transpiled depth for the table.
         qc = create_min_width_oracle(N, K, edges, classical_best_score(N, K, edges), 1)
-        t = transpile(qc, backend, basis_gates=BASIS_GATES, optimization_level=3)
+        t = transpile(qc, backend, basis_gates=BASIS_GATES, optimization_level=3, seed_transpiler=SEED)
         depth = t.depth()
 
         print(f"  -> running {name} (N={N}, depth={depth}) ...", flush=True)

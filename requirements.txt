@@ -1,7 +1,7 @@
 # Pinned dependencies used to produce every numerical result in the paper:
 #   "Advancing Quantum Graph Coloring: Custom State Preparation and
 #    MSB-Overflow Oracles for the Maximum Weight Colorable Subgraph Problem"
-# Python 3.9 (tested).
+# Python 3.10.17 (tested).
 
 qiskit==2.2.3
 qiskit-aer==0.17.2

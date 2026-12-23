@@ -1,0 +1,29 @@
+start 2026-11-29 23:51:34
+note: the live output stream of this run was lost (the file was replaced during the run); the lines below are
+      rebuilt from results/noise_comparison.json, which the run rewrote after every row (last write 2026-11-30 01:08:55)
+Triangle        Ours (MW)                             47.5 us  device:0.163
+Triangle        \mathcal{A}_\mathrm{init} + \ge T     30.7 us  device:0.229
+Triangle        Weighted Belletti-style               71.9 us  device:0.113
+Triangle        Belletti (unweighted)                 35.0 us  device:0.133
+Triangle        Unweighted CSP Oracle                 13.7 us  device:0.419
+Triangle        XY-QAOA (p = 7)                       15.8 us  device:0.194
+Star S_4        Ours (MW)                             56.3 us  device:0.152
+Star S_4        \mathcal{A}_\mathrm{init} + \ge T     52.5 us  device:0.138
+Star S_4        Weighted Belletti-style              150.6 us  device:0.103
+Star S_4        Belletti (unweighted)                 40.6 us  device:0.140
+Star S_4        Unweighted CSP Oracle                 12.9 us  device:0.370
+Star S_4        XY-QAOA (p = 7)                       16.0 us  device:0.164
+Diag Square     Ours (MW)                            249.1 us  device:0.030
+Diag Square     \mathcal{A}_\mathrm{init} + \ge T    292.9 us  device:0.049
+Diag Square     Belletti (unweighted)                137.2 us  device:0.026
+Diag Square     Unweighted CSP Oracle                 42.3 us  device:0.072
+Diag Square     XY-QAOA (p = 7)                       19.4 us  device:0.040
+Path P_5        Ours (MW)                            176.8 us  device:0.063
+Path P_5        \mathcal{A}_\mathrm{init} + \ge T    178.0 us  device:0.069
+Path P_5        Belletti (unweighted)                 77.8 us  device:0.053
+Path P_5        Unweighted CSP Oracle                 20.8 us  device:0.227
+Path P_5        XY-QAOA (p = 7)                       14.6 us  device:0.103
+Frustrated K_4  Ours (MW)                            512.9 us  device:0.023
+Frustrated K_4  \mathcal{A}_\mathrm{init} + \ge T    493.9 us  device:0.028
+Frustrated K_4  XY-QAOA (p = 7)                       17.8 us  device:0.085
+end 2026-11-30 01:08:55

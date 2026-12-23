@@ -13,6 +13,8 @@ import networkx as nx
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 from matplotlib.lines import Line2D
 
+SEED = 2026  # fixed transpiler/simulator seed so every rerun gives identical numbers
+
 # Try importing Qiskit for circuit figures
 try:
     from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, transpile
@@ -49,147 +51,13 @@ plt.rcParams.update({
 })
 
 # ============================================================
-# ORACLE FUNCTIONS (copied from comparision_weighted.py)
-# ============================================================
-def _create_superposition_subcircuit(M, n_qubits):
-    n_required = int(np.ceil(np.log2(M)))
-    if n_qubits < n_required: raise ValueError(f"Need {n_required} qubits for M={M}, got {n_qubits}.")
-    qc = QuantumCircuit(n_qubits, name=f"Uniform({M})")
-    if (M & (M - 1)) == 0:
-        qc.h(range(int(np.log2(M))))
-        return qc
-    l = [i for i, bit in enumerate(bin(M)[2:][::-1]) if bit == '1']
-    k = len(l) - 1
-    if k > 0: qc.x(l[1:])
-    l0 = l[0]; M0 = 2**l0
-    if l0 > 0: qc.h(range(l0))
-    if k > 0:
-        theta0 = -2 * np.arccos(np.sqrt(M0 / M))
-        qc.ry(theta0, l[1]); qc.x(l[1])
-        for target in range(l0, l[1]): qc.ch(l[1], target)
-        qc.x(l[1])
-    M_prev = M0
-    for m in range(1, k):
-        theta_m = -2 * np.arccos(np.sqrt(2**l[m] / (M - M_prev)))
-        control, target_q = l[m], l[m+1]
-        qc.x(control); qc.cry(theta_m, control, target_q); qc.x(control)
-        qc.x(l[m+1])
-        for t_h in range(l[m], l[m+1]): qc.ch(l[m+1], t_h)
-        qc.x(l[m+1])
-    return qc
-
-def build_incrementor(counter_size):
-    qc = QuantumCircuit(counter_size + 1, name="Inc")
-    for target in reversed(range(1, counter_size + 1)):
-        controls = list(range(0, target))
-        if len(controls) == 1: qc.cx(controls[0], target)
-        else: qc.mcx(controls, target)
-    return qc
-
-def add_constant(qc, W, control_qubit, counter_qubits):
-    bin_W = bin(W)[2:][::-1]
-    for k, bit in enumerate(bin_W):
-        if bit == '1':
-            inc_size = len(counter_qubits) - k
-            inc = build_incrementor(inc_size)
-            qs = [control_qubit] + counter_qubits[k:]
-            qc.compose(inc, qubits=qs, inplace=True)
-
-def dec_constant(qc, W, control_qubit, counter_qubits):
-    bin_W = bin(W)[2:][::-1]
-    for k, bit in reversed(list(enumerate(bin_W))):
-        if bit == '1':
-            inc_size = len(counter_qubits) - k
-            dec = build_incrementor(inc_size).inverse()
-            qs = [control_qubit] + counter_qubits[k:]
-            qc.compose(dec, qubits=qs, inplace=True)
-
-def create_weighted_balanced_oracle(N, K, weighted_edges, chunk_size, target_score, grover_iterations=1):
-    q_per_node = math.ceil(math.log2(K)) if K > 1 else 1
-    num_coloring_qubits, E = N * q_per_node, len(weighted_edges)
-    actual_chunk = min(chunk_size, E)
-    max_score = sum(w for _, _, w in weighted_edges)
-    counter_size = math.ceil(math.log2(max_score + 1)) + 1
-
-    coloring = QuantumRegister(num_coloring_qubits, 'color')
-    edge_ancs = QuantumRegister(actual_chunk, 'edge')
-    counter = QuantumRegister(counter_size, 'score')
-    phase_anc = QuantumRegister(1, 'phase')
-    cr = ClassicalRegister(num_coloring_qubits, 'meas')
-    qc = QuantumCircuit(coloring, edge_ancs, counter, phase_anc, cr)
-
-    state_prep = QuantumCircuit(num_coloring_qubits)
-    for i in range(N):
-        sub_circ = _create_superposition_subcircuit(K, q_per_node)
-        if sub_circ.num_qubits > 0: state_prep.compose(sub_circ, qubits=list(range(i*q_per_node, (i+1)*q_per_node)), inplace=True)
-    qc.compose(state_prep, qubits=coloring, inplace=True)
-    qc.x(phase_anc[0]); qc.h(phase_anc[0])
-
-    chunks = [weighted_edges[i:i+actual_chunk] for i in range(0, E, actual_chunk)]
-
-    for _ in range(grover_iterations):
-        offset = (2**(counter_size - 1)) - target_score
-        offset_bin = bin(offset)[2:].zfill(counter_size)
-        for i, bit in enumerate(reversed(offset_bin)):
-            if bit == '1': qc.x(counter[i])
-
-        for chunk in chunks:
-            for idx, (u, v, _) in enumerate(chunk):
-                u_qs = [coloring[u*q_per_node + j] for j in range(q_per_node)]
-                v_qs = [coloring[v*q_per_node + j] for j in range(q_per_node)]
-                for j in range(q_per_node): qc.cx(u_qs[j], v_qs[j]); qc.x(v_qs[j])
-                qc.mcx(v_qs, edge_ancs[idx])
-                for j in reversed(range(q_per_node)): qc.x(v_qs[j]); qc.cx(u_qs[j], v_qs[j])
-                qc.x(edge_ancs[idx])
-            for idx, (_, _, w) in enumerate(chunk): add_constant(qc, w, edge_ancs[idx], list(counter))
-            for idx in reversed(range(len(chunk))):
-                u, v, _ = chunk[idx]
-                u_qs = [coloring[u*q_per_node + j] for j in range(q_per_node)]
-                v_qs = [coloring[v*q_per_node + j] for j in range(q_per_node)]
-                qc.x(edge_ancs[idx])
-                for j in range(q_per_node): qc.cx(u_qs[j], v_qs[j]); qc.x(v_qs[j])
-                qc.mcx(v_qs, edge_ancs[idx])
-                for j in reversed(range(q_per_node)): qc.x(v_qs[j]); qc.cx(u_qs[j], v_qs[j])
-
-        qc.cx(counter[counter_size - 1], phase_anc[0])
-
-        for chunk in reversed(chunks):
-            for idx, (u, v, _) in enumerate(chunk):
-                u_qs = [coloring[u*q_per_node + j] for j in range(q_per_node)]
-                v_qs = [coloring[v*q_per_node + j] for j in range(q_per_node)]
-                for j in range(q_per_node): qc.cx(u_qs[j], v_qs[j]); qc.x(v_qs[j])
-                qc.mcx(v_qs, edge_ancs[idx])
-                for j in reversed(range(q_per_node)): qc.x(v_qs[j]); qc.cx(u_qs[j], v_qs[j])
-                qc.x(edge_ancs[idx])
-            for idx in reversed(range(len(chunk))):
-                _, _, w = chunk[idx]
-                dec_constant(qc, w, edge_ancs[idx], list(counter))
-            for idx in reversed(range(len(chunk))):
-                u, v, _ = chunk[idx]
-                u_qs = [coloring[u*q_per_node + j] for j in range(q_per_node)]
-                v_qs = [coloring[v*q_per_node + j] for j in range(q_per_node)]
-                qc.x(edge_ancs[idx])
-                for j in range(q_per_node): qc.cx(u_qs[j], v_qs[j]); qc.x(v_qs[j])
-                qc.mcx(v_qs, edge_ancs[idx])
-                for j in reversed(range(q_per_node)): qc.x(v_qs[j]); qc.cx(u_qs[j], v_qs[j])
-
-        for i, bit in enumerate(reversed(offset_bin)):
-            if bit == '1': qc.x(counter[i])
-
-        qc.compose(state_prep.inverse(), qubits=coloring, inplace=True)
-        qc.x(coloring); qc.h(coloring[-1]); qc.mcx(coloring[:-1], coloring[-1]); qc.h(coloring[-1]); qc.x(coloring)
-        qc.compose(state_prep, qubits=coloring, inplace=True)
-
-    qc.measure(coloring, cr)
-    return qc
-
-
-# ============================================================
 # FIGURE 1: Before & After Circuit Comparison
 # ============================================================
 def generate_fig1_before_after():
     print("[1/9] Generating Before & After Circuit Comparison...")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.9, 2.9))  # IEEE double-column width
+    fig = plt.figure(figsize=(6.9, 5.8))  # IEEE double-column width
+    grid = fig.add_gridspec(2, 2)
+    ax1, ax2, ax3 = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, :])
 
     # --- LEFT: Traditional Oracle ---
     ax1.set_xlim(0, 10); ax1.set_ylim(0, 6)
@@ -219,7 +87,6 @@ def generate_fig1_before_after():
     # MASSIVE MCX block (the problem)
     ax1.add_patch(FancyBboxPatch((6.0, 0.5), 1.8, 5.0, boxstyle="round,pad=0.05", fc='#FFCDD2', ec='#C62828', lw=2.5))
     ax1.text(6.9, 3.5, '$S$-qubit\nMCX', fontsize=9, ha='center', va='center', fontweight='bold', color='#C62828')
-    ax1.text(6.9, 2.2, '$\\mathcal{O}(S^2)$\ndepth', fontsize=8, ha='center', va='center', color='#C62828', style='italic')
 
     # Uncompute
     ax1.add_patch(FancyBboxPatch((8.2, 0.5), 0.6, 5.0, boxstyle="round,pad=0.05", fc='#E0E0E0', ec='gray', lw=1))
@@ -268,6 +135,52 @@ def generate_fig1_before_after():
     # Uncompute
     ax2.add_patch(FancyBboxPatch((7.8, 0.2), 0.8, 5.3, boxstyle="round,pad=0.05", fc='#E0E0E0', ec='gray', lw=1))
     ax2.text(8.2, 3.0, 'Un-\ncomp', fontsize=8, ha='center', va='center')
+
+    # --- BOTTOM: the design Section V-E recommends (comparator="carry" in weighted_ablation.py) ---
+    ax3.set_xlim(0, 20); ax3.set_ylim(0, 6)  # twice the width of (a) and (b), so gates keep their size
+    ax3.set_title("(c) Recommended Design: Ripple-Carry Comparator", fontsize=10, fontweight='bold')
+    ax3.axis('off')
+
+    labels3 = ['$|node_0\\rangle$', '$|node_1\\rangle$', '$|score\\rangle$', '$|const\\rangle$', '$|carry\\rangle$',
+               '$|phase\\rangle$']
+    y_pos3 = [5.2, 4.4, 3.4, 2.4, 1.5, 0.6]
+    y_score, y_const, y_carry, y_phase = y_pos3[2:]
+    for y, lbl in zip(y_pos3, labels3):
+        ax3.plot([1.8, 15.6], [y, y], 'k-', linewidth=0.8, zorder=0.5)
+        ax3.text(0.1, y, lbl, fontsize=8, va='center', fontfamily='serif')
+
+    for y in y_pos3[:2]:
+        ax3.add_patch(FancyBboxPatch((2.0, y-0.25), 0.8, 0.5, boxstyle="round,pad=0.05", fc='#E1BEE7', ec='#6A1B9A', lw=1))
+        ax3.text(2.4, y, '$\\mathcal{A}$', fontsize=9, ha='center', va='center', fontweight='bold')
+
+    ax3.add_patch(FancyBboxPatch((3.3, 0.3), 1.0, 5.2, boxstyle="round,pad=0.05", fc='#C8E6C9', ec='#2E7D32', lw=1.5))
+    ax3.text(3.8, 3.0, 'Edge\nCheck', fontsize=8, ha='center', va='center', fontweight='bold')
+    ax3.add_patch(FancyBboxPatch((4.7, 0.3), 0.8, 5.2, boxstyle="round,pad=0.05", fc='#FFF9C4', ec='#F57F17', lw=1.5))
+    ax3.text(5.1, 3.0, 'Adder', fontsize=8, ha='center', va='center', fontweight='bold')
+
+    def const_x(x):
+        ax3.add_patch(FancyBboxPatch((x, y_const-0.3), 0.9, 0.6, boxstyle="round,pad=0.05", fc='#BBDEFB', ec='#1565C0', lw=1))
+        ax3.text(x + 0.45, y_const, 'Const\n$X$', fontsize=8, ha='center', va='center', fontweight='bold')
+
+    def maj_chain(x, label):
+        ax3.add_patch(FancyBboxPatch((x, y_carry-0.3), 1.4, y_score - y_carry + 0.6, boxstyle="round,pad=0.05",
+                                     fc='#FFE0B2', ec='#E65100', lw=1.5))
+        ax3.text(x + 0.7, (y_score + y_carry) / 2, label, fontsize=8, ha='center', va='center', fontweight='bold')
+
+    const_x(6.0)
+    maj_chain(7.3, 'MAJ\nchain')
+    _draw_cnot(ax3, y_const, y_phase, 9.75, color='#1B5E20')
+    maj_chain(10.9, 'MAJ\nchain$^{-1}$')
+    const_x(12.7)
+
+    ax3.add_patch(FancyBboxPatch((14.0, 0.3), 0.8, 5.2, boxstyle="round,pad=0.05", fc='#E0E0E0', ec='gray', lw=1))
+    ax3.text(14.4, 3.0, 'Un-\ncomp', fontsize=8, ha='center', va='center')
+
+    ax3.text(6.6, y_const + 0.55, '$2^{S-1}-T$', fontsize=8, ha='center', va='bottom', color='#1565C0')
+    ax3.text(9.75, -0.1, 'Control: carry-out,\n$=1$ iff $\\sigma \\geq T$', fontsize=8, fontweight='bold', color='#1B5E20',
+             ha='center', va='top', bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#1B5E20'))
+    ax3.text(16.4, 3.0, '$|score\\rangle$ has $S-1$ bits:\nno overflow bit, so\nevery addition is\none bit narrower',
+             fontsize=8, va='center')
 
     plt.tight_layout()
     plt.savefig('fig_before_after.pdf')
@@ -332,59 +245,60 @@ def generate_fig2_pareto():
     print("   -> fig_pareto.pdf saved.")
 
 
+def _decode(bits, N, q):
+    """Qiskit bit string (node N-1 first, q bits per node) -> color of each node."""
+    return [int(bits[len(bits) - (u + 1) * q: len(bits) - u * q], 2) for u in range(N)]
+
+
+def _score(c, N, K, edges):
+    cols = c if isinstance(c, list) else [(c // K ** u) % K for u in range(N)]
+    return sum(w for u, v, w in edges if cols[u] != cols[v])
+
+
 # ============================================================
 # FIGURE 3: Measurement Probability Histogram
 # ============================================================
 def generate_fig3_measurement():
+    """Exact outcome distribution of the Min Width oracle on the Frustrated K4 benchmark at its optimal R."""
+    import sys
+    from pathlib import Path
+    from qiskit.quantum_info import Statevector
+    here = Path(__file__).resolve().parent
+    sys.path[:0] = [str(here.parent), str(here.parent / "reproducibility")]
+    from benchmarks import TOPOLOGIES
+    from variant_resources import without_measurements
+    from verify_table2 import classical_best_score, create_min_width_oracle
+
     print("[3/9] Generating Measurement Probability Histogram...")
-
-    if HAS_QISKIT:
-        # Run real Grover simulation on Frustrated K4 (weights match qaoa_depth_sweep.py)
-        N, K = 4, 3
-        edges = [(0, 1, 4), (0, 2, 5), (0, 3, 3), (1, 2, 6), (1, 3, 2), (2, 3, 4)]
-        target_score = 22
-        chunk = math.ceil((1 + math.sqrt(8 * len(edges) - 7)) / 2)
-        grover_iters = 2
-
-        print("   Running Grover simulation (Frustrated K4, 2 iterations)...")
-        qc = create_weighted_balanced_oracle(N, K, edges, chunk, target_score, grover_iters)
-        sim = AerSimulator()
-        qc_t = transpile(qc, sim, optimization_level=3)
-        result = sim.run(qc_t, shots=8192).result()
-        counts = result.get_counts()
-
-        # Sort by count descending
-        sorted_states = sorted(counts.items(), key=lambda x: -x[1])
-        top_n = 25
-        states = [s for s, _ in sorted_states[:top_n]]
-        probs = [c / 8192 for _, c in sorted_states[:top_n]]
-    else:
-        # Mock data
-        np.random.seed(42)
-        states = [f"{i:08b}" for i in range(25)]
-        probs = np.random.uniform(0.005, 0.02, 25)
-        # Inject target spikes at indices 0-5
-        for i in range(6):
-            probs[i] = 0.12
-        probs = probs / probs.sum()
-        states[0:6] = ['01020120', '02010210', '10020120', '20010210', '01020210', '02010120']
+    name, N, K, edges = next(t for t in TOPOLOGIES if "K_4" in t[0])
+    T = classical_best_score(N, K, edges)
+    q = math.ceil(math.log2(K))
+    colorings = range(K ** N)
+    n_opt = sum(1 for c in colorings if _score(c, N, K, edges) == T)
+    R = math.floor(math.pi / 4 * math.sqrt(K ** N / n_opt))
+    qc = create_min_width_oracle(N, K, edges, T, R)
+    probs_all = Statevector(without_measurements(qc)).probabilities_dict(qargs=list(range(N * q)))
+    top = sorted(probs_all.items(), key=lambda kv: -kv[1])[:25]
+    states = [s for s, _ in top]
+    probs = [p for _, p in top]
+    optimal = [_score(_decode(s, N, q), N, K, edges) == T for s in states]
+    p_opt = sum(p for s, p in probs_all.items() if _score(_decode(s, N, q), N, K, edges) == T)
+    print(f"   {name}: T={T}, |S*|={n_opt}, R={R}, P(optimal)={p_opt:.4f}")
 
     fig, ax = plt.subplots(figsize=(6.9, 2.8))
 
-    # Determine optimal states (top probability cluster)
-    threshold = max(probs) * 0.5
-    colors = ['#1B5E20' if p >= threshold else '#BBDEFB' for p in probs]
-    edge_colors = ['#1B5E20' if p >= threshold else '#64B5F6' for p in probs]
+    colors = ['#1B5E20' if o else '#BBDEFB' for o in optimal]
+    edge_colors = ['#1B5E20' if o else '#64B5F6' for o in optimal]
 
     bars = ax.bar(range(len(states)), probs, color=colors, edgecolor=edge_colors, linewidth=0.5)
 
     # Uniform baseline
-    K_N = 3**4
+    K_N = K ** N
     ax.axhline(y=1/K_N, color='red', linestyle='--', linewidth=1, alpha=0.7, label=f'Uniform $1/K^N = 1/{K_N}$')
 
     ax.set_xlabel('Measurement Outcome (Top 25 States)', fontweight='bold')
     ax.set_ylabel('Probability', fontweight='bold')
-    ax.set_title('Grover Measurement Distribution: Frustrated $K_4$ ($K\\!=\\!3$, 2 iterations)', fontsize=10, fontweight='bold')
+    ax.set_title(f'Grover Measurement Distribution: Frustrated $K_4$ ($K\\!=\\!{K}$, {R} iterations)', fontsize=10, fontweight='bold')
     ax.set_xticks(range(len(states)))
     ax.set_xticklabels(states, rotation=75, fontsize=8, fontfamily='monospace')
 
@@ -487,58 +401,6 @@ def generate_fig4_heavy_hex():
 # ============================================================
 # FIGURE 5: Asymptotic Scaling
 # ============================================================
-def generate_fig5_scaling():
-    print("[5/9] Generating Asymptotic Scaling Line Graph...")
-    fig, ax = plt.subplots(figsize=(3.36, 2.9))  # IEEE single-column width
-
-    N_values = [5, 10, 20, 50, 100]
-    K = 3
-    q = 2  # ceil(log2(3))
-
-    def estimate_edges(N, density='moderate'):
-        if density == 'sparse': return int(N * 1.5)
-        elif density == 'moderate': return int(N * 2.4)
-        else: return int(N * (N-1) / 4)
-
-    # T-depth estimates
-    t_depth_mw = []
-    t_depth_md = []
-    t_depth_bal = []
-    t_depth_traditional = []
-
-    for N in N_values:
-        E = estimate_edges(N, 'moderate')
-        S = math.ceil(math.log2(E * 10 + 1)) + 1  # ~max weight per edge = 10
-        D_adder = 4 * S  # Toffoli gates per adder * 7 T-gates each
-
-        # Min Width: O(E * D_adder)
-        t_depth_mw.append(E * D_adder * 7)
-        # Min Depth: O(D_adder)
-        t_depth_md.append(D_adder * 7)
-        # Balanced: O(ceil(E/C) * D_adder)
-        C = math.ceil((1 + math.sqrt(8 * E - 7)) / 2)
-        t_depth_bal.append(math.ceil(E / C) * D_adder * 7)
-
-    ax.semilogy(N_values, t_depth_mw, 's-', color='#1565C0', label='Min Width', markersize=5, lw=1.5)
-    ax.semilogy(N_values, t_depth_md, '^-', color='#C62828', label='Min Depth', markersize=5, lw=1.5)
-    ax.semilogy(N_values, t_depth_bal, '*-', color='#2E7D32', label='Balanced', markersize=7, lw=1.5)
-
-    ax.set_xlabel('Number of Nodes ($N$)', fontweight='bold')
-    ax.set_ylabel('Estimated $T$-Gate Depth (log scale)', fontweight='bold')
-    ax.set_title('Asymptotic $T$-Depth Scaling', fontsize=10, fontweight='bold')
-    ax.legend(fontsize=8, loc='upper left', framealpha=0.9)
-    ax.grid(True, which='both', alpha=0.3)
-    ax.set_xticks(N_values)
-
-    plt.tight_layout()
-    plt.savefig('fig_scaling.pdf')
-    plt.close()
-    print("   -> fig_scaling.pdf saved.")
-
-
-# ============================================================
-# CIRCUIT DRAWING HELPERS (Pure Matplotlib — no Qiskit draw)
-# ============================================================
 def _draw_gate(ax, x, y, label, color='#BBDEFB', w=0.5, h=0.5, fontsize=9, ec='black'):
     """Draw a gate box at position (x,y)."""
     ax.add_patch(FancyBboxPatch((x - w/2, y - h/2), w, h,
@@ -575,32 +437,34 @@ def _draw_barrier(ax, x, y_min, y_max, label=None):
 def generate_circuit_walkthrough_figs():
     # --- Fig 6: State Preparation for K=3 on 2 qubits ---
     print("[6/9] Generating State Prep circuit diagram...")
-    fig, ax = plt.subplots(figsize=(3.36, 1.7))  # IEEE single-column width
-    ax.set_xlim(-0.5, 6.5); ax.set_ylim(-0.5, 1.8)
+    fig, ax = plt.subplots(figsize=(4.1, 1.7))
+    ax.set_xlim(-0.5, 8.0); ax.set_ylim(-0.5, 1.8)
     ax.axis('off')
 
     qubits = {1.2: '$q_0$', 0.4: '$q_1$'}
     for y, lbl in qubits.items():
-        ax.plot([-0.1, 6.0], [y, y], 'k-', lw=0.8, zorder=0.5)
+        ax.plot([-0.1, 7.0], [y, y], 'k-', lw=0.8, zorder=0.5)
         ax.text(-0.45, y, lbl, fontsize=9, va='center', fontfamily='serif')
     ax.text(3.0, 1.65, 'Custom State Prep: $K=3$, $q=2$', fontsize=10, ha='center', fontweight='bold')
 
-    # X gate on q1
-    _draw_gate(ax, 0.5, 0.4, 'X', color='#FFCDD2', fontsize=9)
-    # Ry on q1
-    _draw_gate(ax, 1.5, 0.4, '$R_y$', color='#E1BEE7', w=0.6, fontsize=8)
-    # X on q1
-    _draw_gate(ax, 2.5, 0.4, 'X', color='#FFCDD2', fontsize=9)
-    # Controlled-H: q1 controls q0
-    ax.plot(3.5, 0.4, 'o', markersize=6, color='black', markerfacecolor='black', zorder=5)
-    ax.plot([3.5, 3.5], [0.4, 1.2], '-', color='black', lw=1.2, zorder=4)
-    _draw_gate(ax, 3.5, 1.2, 'H', color='#B3E5FC', fontsize=9)
-    # X on q1
-    _draw_gate(ax, 4.5, 0.4, 'X', color='#FFCDD2', fontsize=9)
+    # Faithful K=3 instance of Algorithm 1 (Shukla-Vedula): X - Ry(theta0) - X - CH - X.
+    # The construction acts on q1 = q_{l_1}; theta0 = -2 arccos sqrt(1/3).
+    # leading X on q1  (the X applied to set-bit positions l[1:] in the general construction)
+    _draw_gate(ax, 1.0, 0.4, 'X', color='#FFCDD2', fontsize=9)
+    # Ry(theta0) on q1
+    _draw_gate(ax, 2.0, 0.4, '$R_y(\\theta_0)$', color='#E1BEE7', w=0.95, fontsize=8)
+    # X on q1 (opens the anti-control for the controlled-H)
+    _draw_gate(ax, 3.0, 0.4, 'X', color='#FFCDD2', fontsize=9)
+    # Controlled-H: q1 controls q0 (on |0> via the surrounding X gates)
+    ax.plot(4.0, 0.4, 'o', markersize=6, color='black', markerfacecolor='black', zorder=5)
+    ax.plot([4.0, 4.0], [0.4, 1.2], '-', color='black', lw=1.2, zorder=4)
+    _draw_gate(ax, 4.0, 1.2, 'H', color='#B3E5FC', fontsize=9)
+    # X on q1 (closes the anti-control)
+    _draw_gate(ax, 5.0, 0.4, 'X', color='#FFCDD2', fontsize=9)
 
     # Output annotation
     ax.annotate('$\\frac{1}{\\sqrt{3}}(|00\\rangle+|01\\rangle+|10\\rangle)$',
-               xy=(5.5, 0.8), fontsize=8, ha='center',
+               xy=(6.6, 0.8), fontsize=8, ha='center',
                bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#2E7D32', alpha=0.9))
 
     plt.tight_layout()
@@ -658,8 +522,8 @@ def generate_circuit_walkthrough_figs():
     plt.close()
     print("   -> fig_circuit_edge_check.pdf saved.")
 
-    # --- Fig 8: Carry-Ripple Adder (adding w=3) ---
-    print("[8/9] Generating Carry-Ripple Adder circuit...")
+    # --- Fig 8: controlled incrementer adder (adding w=3); tests/test_adder_figure.py checks it against add_constant ---
+    print("[8/9] Generating controlled incrementer adder circuit...")
     fig, ax = plt.subplots(figsize=(6.9, 3.4))
     ax.set_xlim(-0.8, 9.0); ax.set_ylim(-0.8, 3.5)
     ax.axis('off')
@@ -713,10 +577,9 @@ def generate_circuit_walkthrough_figs():
         ax.text(-1.0, y, lbl, fontsize=8, va='center', fontfamily='serif')
     ax.text(3.5, 2.8, 'MSB Overflow Detection & Phase Kickback', fontsize=10, ha='center', fontweight='bold')
 
-    # Offset init: X on s0, X on s2 (offset = 5 = 101)
-    _draw_gate(ax, 0.5, 2.4, 'X', color='#BBDEFB', ec='#1565C0', fontsize=9)
-    _draw_gate(ax, 0.5, 0.8, 'X', color='#BBDEFB', ec='#1565C0', fontsize=9)
-    ax.annotate('Offset = 5\n($101_2$)', xy=(0.5, 1.6), xytext=(0.5, -0.8),
+    # Offset init for the Weighted Triangle (S = 4, T = 6): Offset = 2^3 - 6 = 2 = 0010_2, one X on s1
+    _draw_gate(ax, 0.5, 1.6, 'X', color='#BBDEFB', ec='#1565C0', fontsize=9)
+    ax.annotate('Offset = 2\n($0010_2$)', xy=(0.5, 1.6), xytext=(0.5, -0.8),
                fontsize=8, ha='center', color='#1565C0',
                bbox=dict(boxstyle='round,pad=0.2', fc='#E3F2FD', ec='#1565C0'))
 
@@ -735,7 +598,7 @@ def generate_circuit_walkthrough_figs():
 
     # THE KEY: Single CNOT from MSB to phase
     _draw_cnot(ax, 0.0, -0.5, 5.0)
-    ax.annotate('Single CNOT\n$\\mathcal{O}(1)$ depth!', xy=(5.0, -0.25),
+    ax.annotate('Single CNOT', xy=(5.0, -0.25),
                xytext=(5.0, 1.7), fontsize=8, ha='center', fontweight='bold', color='#1B5E20',
                arrowprops=dict(arrowstyle='->', color='#1B5E20', lw=1.5),
                bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#1B5E20'))
@@ -766,7 +629,6 @@ if __name__ == "__main__":
     generate_fig2_pareto()
     generate_fig3_measurement()
     generate_fig4_heavy_hex()
-    generate_fig5_scaling()
     generate_circuit_walkthrough_figs()
 
     print("\n" + "=" * 60)
@@ -777,9 +639,9 @@ if __name__ == "__main__":
     print("  2. fig_pareto.pdf          (Figure 2: Pareto Frontier)")
     print("  3. fig_measurement.pdf     (Figure 3: Measurement Histogram)")
     print("  4. fig_heavy_hex.pdf       (Figure 4: Heavy-Hex Mapping)")
-    print("  5. fig_scaling.pdf         (Figure 5: Asymptotic Scaling)")
+    print("  5. fig_scaling.pdf is written by scripts/reproducibility/large_scale_resources.py --outputs (measured data)")
     print("  6. fig_circuit_state_prep.pdf  (State Preparation)")
     print("  7. fig_circuit_edge_check.pdf  (Edge Collision Checker)")
-    print("  8. fig_circuit_adder.pdf       (Carry-Ripple Adder)")
+    print("  8. fig_circuit_adder.pdf       (controlled incrementer adder)")
     print("  9. fig_circuit_overflow.pdf    (MSB Overflow + Kickback)")
     print("\nNext: Compile tqe_weighted.tex with pdflatex (run twice for refs).")

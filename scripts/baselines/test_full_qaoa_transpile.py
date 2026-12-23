@@ -55,6 +55,7 @@ def build_ising(n, K, edges, lam=15.0):
 # ── Preset Pass Manager (same as friend's code) ────────────────
 PM = generate_preset_pass_manager(
     optimization_level=3,
+    seed_transpiler=2026,
     basis_gates=['cx', 'id', 'rz', 'sx', 'x']
 )
 
