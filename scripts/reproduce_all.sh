@@ -3,7 +3,8 @@
 #
 # Usage: scripts/reproduce_all.sh          tests + every generator that runs in minutes (tables from saved results/*.json)
 #        scripts/reproduce_all.sh --full   also reruns the long simulations that write results/*.json first:
-#                                          QAOA (~90 min on 8 processes), noise (~2.5 h + ~1.3 h), large graphs (minutes)
+#                                          QAOA (~90 min on 8 processes), noise (~2.5 h + ~1.3 h), large graphs (minutes),
+#                                          break-even circuits (minutes)
 # Tables are written to paper/tables/ and the figure to paper/fig_scaling.pdf (created if missing).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,6 +18,7 @@ if [ "${1:-}" = "--full" ]; then
   run reproducibility noise_comparison.py
   run reproducibility noise_comparison.py --device
   run reproducibility large_scale_resources.py
+  run reproducibility break_even.py
 fi
 
 run reproducibility derived_numbers.py
@@ -28,6 +30,7 @@ run reproducibility frustrated_benchmarks.py
 run reproducibility extend_table_scaling.py
 run reproducibility large_scale_resources.py --outputs
 run reproducibility ft_estimate.py --table
+run reproducibility break_even.py --table
 run reproducibility noise_comparison.py --table
 run baselines weighted_ablation.py --table
 run baselines csp_savings.py --table
