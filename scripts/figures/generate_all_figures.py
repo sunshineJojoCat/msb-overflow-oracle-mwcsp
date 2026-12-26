@@ -60,7 +60,7 @@ def generate_fig1_before_after():
     ax1, ax2, ax3 = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, :])
 
     # --- LEFT: Traditional Oracle ---
-    ax1.set_xlim(0, 10); ax1.set_ylim(0, 6)
+    ax1.set_xlim(0, 10); ax1.set_ylim(-1.1, 6)
     ax1.set_title("(a) Traditional Exact-Match Oracle", fontsize=10, fontweight='bold')
     ax1.axis('off')
 
@@ -90,11 +90,11 @@ def generate_fig1_before_after():
 
     # Uncompute
     ax1.add_patch(FancyBboxPatch((8.2, 0.5), 0.6, 5.0, boxstyle="round,pad=0.05", fc='#E0E0E0', ec='gray', lw=1))
-    ax1.text(8.5, 3.0, 'Un-\ncomp', fontsize=8, ha='center', va='center')
+    ax1.text(8.5, 3.0, 'Uncompute', fontsize=8, ha='center', va='center', rotation=90)
 
     # --- RIGHT: Proposed Oracle ---
-    ax2.set_xlim(0, 10); ax2.set_ylim(0, 6)
-    ax2.set_title("(b) Proposed MSB-Overflow Oracle", fontsize=10, fontweight='bold')
+    ax2.set_xlim(0, 10); ax2.set_ylim(-1.1, 6)
+    ax2.set_title("(b) MSB-Overflow Oracle", fontsize=10, fontweight='bold')
     ax2.axis('off')
 
     labels2 = ['$|node_0\\rangle$', '$|node_1\\rangle$', '$|score\\rangle$', '$|msb\\rangle$', '$|phase\\rangle$']
@@ -109,8 +109,9 @@ def generate_fig1_before_after():
         ax2.text(2.4, y, '$\\mathcal{A}$', fontsize=9, ha='center', va='center', fontweight='bold')
 
     # Offset init (X gates on score)
-    ax2.add_patch(FancyBboxPatch((3.2, 2.2), 0.7, 0.6, boxstyle="round,pad=0.05", fc='#BBDEFB', ec='#1565C0', lw=1))
-    ax2.text(3.55, 2.5, 'Offset\n$X$', fontsize=8, ha='center', va='center', fontweight='bold')
+    ax2.add_patch(FancyBboxPatch((3.3, 2.25), 0.5, 0.5, boxstyle="round,pad=0.05", fc='#BBDEFB', ec='#1565C0', lw=1))
+    ax2.text(3.55, 2.5, '$X$', fontsize=8, ha='center', va='center', fontweight='bold')
+    ax2.text(3.55, 2.9, 'Offset', fontsize=7, ha='center', va='bottom', color='#1565C0', fontweight='bold')
 
     # Edge Check
     ax2.add_patch(FancyBboxPatch((4.2, 0.2), 1.0, 5.3, boxstyle="round,pad=0.05", fc='#C8E6C9', ec='#2E7D32', lw=1.5))
@@ -118,7 +119,7 @@ def generate_fig1_before_after():
 
     # Adder
     ax2.add_patch(FancyBboxPatch((5.5, 0.2), 0.8, 5.3, boxstyle="round,pad=0.05", fc='#FFF9C4', ec='#F57F17', lw=1.5))
-    ax2.text(5.9, 3.0, 'Adder', fontsize=8, ha='center', va='center', fontweight='bold')
+    ax2.text(5.9, 3.0, 'Adder', fontsize=8, ha='center', va='center', fontweight='bold', rotation=90)
 
     # SINGLE CNOT (the solution!)
     ax2.plot(7.0, 1.3, 'o', markersize=10, color='#1B5E20', markerfacecolor='#1B5E20')  # control dot
@@ -127,23 +128,21 @@ def generate_fig1_before_after():
     ax2.plot([6.86, 7.14], [0.5, 0.5], '-', color='#1B5E20', lw=2)  # plus horizontal
     ax2.plot([7.0, 7.0], [0.36, 0.64], '-', color='#1B5E20', lw=2)  # plus vertical
 
-    ax2.annotate('Single CNOT\n$\\mathcal{O}(1)$', xy=(7.0, 0.9), xytext=(8.0, 1.8),
-                fontsize=8, fontweight='bold', color='#1B5E20',
-                arrowprops=dict(arrowstyle='->', color='#1B5E20', lw=1.5),
-                bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#1B5E20'))
+    ax2.text(7.0, -0.2, 'Single CNOT, $\\mathcal{O}(1)$', fontsize=8, fontweight='bold', color='#1B5E20', ha='center', va='top',
+             bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#1B5E20'))
 
     # Uncompute
     ax2.add_patch(FancyBboxPatch((7.8, 0.2), 0.8, 5.3, boxstyle="round,pad=0.05", fc='#E0E0E0', ec='gray', lw=1))
-    ax2.text(8.2, 3.0, 'Un-\ncomp', fontsize=8, ha='center', va='center')
+    ax2.text(8.2, 3.0, 'Uncompute', fontsize=8, ha='center', va='center', rotation=90)
 
     # --- BOTTOM: the design Section V-E recommends (comparator="carry" in weighted_ablation.py) ---
-    ax3.set_xlim(0, 20); ax3.set_ylim(0, 6)  # twice the width of (a) and (b), so gates keep their size
+    ax3.set_xlim(0, 20); ax3.set_ylim(-1.1, 6)  # twice the width of (a) and (b), so gates keep their size
     ax3.set_title("(c) Recommended Design: Ripple-Carry Comparator", fontsize=10, fontweight='bold')
     ax3.axis('off')
 
     labels3 = ['$|node_0\\rangle$', '$|node_1\\rangle$', '$|score\\rangle$', '$|const\\rangle$', '$|carry\\rangle$',
                '$|phase\\rangle$']
-    y_pos3 = [5.2, 4.4, 3.4, 2.4, 1.5, 0.6]
+    y_pos3 = [5.4, 4.6, 3.7, 2.4, 1.4, 0.6]
     y_score, y_const, y_carry, y_phase = y_pos3[2:]
     for y, lbl in zip(y_pos3, labels3):
         ax3.plot([1.8, 15.6], [y, y], 'k-', linewidth=0.8, zorder=0.5)
@@ -156,7 +155,7 @@ def generate_fig1_before_after():
     ax3.add_patch(FancyBboxPatch((3.3, 0.3), 1.0, 5.2, boxstyle="round,pad=0.05", fc='#C8E6C9', ec='#2E7D32', lw=1.5))
     ax3.text(3.8, 3.0, 'Edge\nCheck', fontsize=8, ha='center', va='center', fontweight='bold')
     ax3.add_patch(FancyBboxPatch((4.7, 0.3), 0.8, 5.2, boxstyle="round,pad=0.05", fc='#FFF9C4', ec='#F57F17', lw=1.5))
-    ax3.text(5.1, 3.0, 'Adder', fontsize=8, ha='center', va='center', fontweight='bold')
+    ax3.text(5.1, 3.0, 'Adder', fontsize=8, ha='center', va='center', fontweight='bold', rotation=90)
 
     def const_x(x):
         ax3.add_patch(FancyBboxPatch((x, y_const-0.3), 0.9, 0.6, boxstyle="round,pad=0.05", fc='#BBDEFB', ec='#1565C0', lw=1))
@@ -174,10 +173,10 @@ def generate_fig1_before_after():
     const_x(12.7)
 
     ax3.add_patch(FancyBboxPatch((14.0, 0.3), 0.8, 5.2, boxstyle="round,pad=0.05", fc='#E0E0E0', ec='gray', lw=1))
-    ax3.text(14.4, 3.0, 'Un-\ncomp', fontsize=8, ha='center', va='center')
+    ax3.text(14.4, 3.0, 'Uncompute', fontsize=8, ha='center', va='center', rotation=90)
 
-    ax3.text(6.6, y_const + 0.55, '$2^{S-1}-T$', fontsize=8, ha='center', va='bottom', color='#1565C0')
-    ax3.text(9.75, -0.1, 'Control: carry-out,\n$=1$ iff $\\sigma \\geq T$', fontsize=8, fontweight='bold', color='#1B5E20',
+    ax3.text(6.45, y_const + 0.42, '$2^{S-1}-T$', fontsize=8, ha='center', va='bottom', color='#1565C0')
+    ax3.text(9.75, 0.25, 'Control: carry-out,\n$=1$ iff $\\sigma \\geq T$', fontsize=8, fontweight='bold', color='#1B5E20',
              ha='center', va='top', bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#1B5E20'))
     ax3.text(16.4, 3.0, '$|score\\rangle$ has $S-1$ bits:\nno overflow bit, so\nevery addition is\none bit narrower',
              fontsize=8, va='center')
@@ -437,15 +436,15 @@ def _draw_barrier(ax, x, y_min, y_max, label=None):
 def generate_circuit_walkthrough_figs():
     # --- Fig 6: State Preparation for K=3 on 2 qubits ---
     print("[6/9] Generating State Prep circuit diagram...")
-    fig, ax = plt.subplots(figsize=(4.1, 1.7))
-    ax.set_xlim(-0.5, 8.0); ax.set_ylim(-0.5, 1.8)
+    fig, ax = plt.subplots(figsize=(4.1, 1.3))
+    ax.set_xlim(-0.5, 9.0); ax.set_ylim(0.05, 1.8)
     ax.axis('off')
 
     qubits = {1.2: '$q_0$', 0.4: '$q_1$'}
     for y, lbl in qubits.items():
-        ax.plot([-0.1, 7.0], [y, y], 'k-', lw=0.8, zorder=0.5)
+        ax.plot([-0.1, 5.7], [y, y], 'k-', lw=0.8, zorder=0.5)
         ax.text(-0.45, y, lbl, fontsize=9, va='center', fontfamily='serif')
-    ax.text(3.0, 1.65, 'Custom State Prep: $K=3$, $q=2$', fontsize=10, ha='center', fontweight='bold')
+    ax.text(4.2, 1.65, 'Custom State Prep: $K=3$, $q=2$', fontsize=10, ha='center', fontweight='bold')
 
     # Faithful K=3 instance of Algorithm 1 (Shukla-Vedula): X - Ry(theta0) - X - CH - X.
     # The construction acts on q1 = q_{l_1}; theta0 = -2 arccos sqrt(1/3).
@@ -457,14 +456,14 @@ def generate_circuit_walkthrough_figs():
     _draw_gate(ax, 3.0, 0.4, 'X', color='#FFCDD2', fontsize=9)
     # Controlled-H: q1 controls q0 (on |0> via the surrounding X gates)
     ax.plot(4.0, 0.4, 'o', markersize=6, color='black', markerfacecolor='black', zorder=5)
-    ax.plot([4.0, 4.0], [0.4, 1.2], '-', color='black', lw=1.2, zorder=4)
+    ax.plot([4.0, 4.0], [0.4, 1.2 - 0.29], '-', color='black', lw=1.2, zorder=4)  # stops at the H box
     _draw_gate(ax, 4.0, 1.2, 'H', color='#B3E5FC', fontsize=9)
     # X on q1 (closes the anti-control)
     _draw_gate(ax, 5.0, 0.4, 'X', color='#FFCDD2', fontsize=9)
 
     # Output annotation
     ax.annotate('$\\frac{1}{\\sqrt{3}}(|00\\rangle+|01\\rangle+|10\\rangle)$',
-               xy=(6.6, 0.8), fontsize=8, ha='center',
+               xy=(5.95, 0.8), fontsize=8, ha='left', va='center',
                bbox=dict(boxstyle='round,pad=0.3', fc='#E8F5E9', ec='#2E7D32', alpha=0.9))
 
     plt.tight_layout()
@@ -525,19 +524,19 @@ def generate_circuit_walkthrough_figs():
     # --- Fig 8: controlled incrementer adder (adding w=3); tests/test_adder_figure.py checks it against add_constant ---
     print("[8/9] Generating controlled incrementer adder circuit...")
     fig, ax = plt.subplots(figsize=(6.9, 3.4))
-    ax.set_xlim(-0.8, 9.0); ax.set_ylim(-0.8, 3.5)
+    ax.set_xlim(-1.1, 9.0); ax.set_ylim(-0.8, 3.9)
     ax.axis('off')
 
     adder_wires = {2.8: '$ans$', 2.0: '$s_0$', 1.2: '$s_1$', 0.4: '$s_2$', -0.4: '$s_3$ (MSB)'}
     for y, lbl in adder_wires.items():
-        ax.plot([-0.3, 8.5], [y, y], 'k-', lw=0.8, zorder=0.5)
-        ax.text(-0.75, y, lbl, fontsize=8, va='center', fontfamily='serif')
-    ax.text(4.0, 3.3, 'Controlled Add $w=3$ ($11_2$): Bit 0 + Bit 1', fontsize=10, ha='center', fontweight='bold')
+        ax.plot([0.1, 8.5], [y, y], 'k-', lw=0.8, zorder=0.5)
+        ax.text(0.0, y, lbl, fontsize=8, ha='right', va='center', fontfamily='serif')
+    ax.text(4.0, 3.75, 'Controlled Add $w=3$ ($11_2$): Bit 0 + Bit 1', fontsize=10, ha='center', fontweight='bold')
 
     # Incrementor for bit 0 (add 1 starting from s0): ans controls cascade on s0,s1,s2,s3
     ax.add_patch(FancyBboxPatch((0.5, -0.6), 3.0, 3.6, boxstyle="round,pad=0.08",
                  fc='#FFF9C4', ec='#F57F17', lw=1.5, alpha=0.3))
-    ax.text(2.0, 3.05, 'Inc from $s_0$', fontsize=10, ha='center', color='#F57F17', fontweight='bold')
+    ax.text(2.0, 3.2, 'Inc from $s_0$', fontsize=10, ha='center', va='bottom', color='#F57F17', fontweight='bold')
 
     # MCX: ans,s0,s1,s2 -> s3
     _draw_toffoli(ax, [2.8, 2.0, 1.2, 0.4], -0.4, 1.0, color='#E65100')
@@ -551,7 +550,7 @@ def generate_circuit_walkthrough_figs():
     # Incrementor for bit 1 (add 1 starting from s1): ans controls cascade on s1,s2,s3
     ax.add_patch(FancyBboxPatch((4.5, -0.6), 2.8, 3.6, boxstyle="round,pad=0.08",
                  fc='#E3F2FD', ec='#1565C0', lw=1.5, alpha=0.3))
-    ax.text(5.9, 3.05, 'Inc from $s_1$', fontsize=10, ha='center', color='#1565C0', fontweight='bold')
+    ax.text(5.9, 3.2, 'Inc from $s_1$', fontsize=10, ha='center', va='bottom', color='#1565C0', fontweight='bold')
 
     # MCX: ans,s1,s2 -> s3
     _draw_toffoli(ax, [2.8, 1.2, 0.4], -0.4, 5.2, color='#1565C0')
