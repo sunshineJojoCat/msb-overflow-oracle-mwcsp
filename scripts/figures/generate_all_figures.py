@@ -103,7 +103,7 @@ def generate_fig1_before_after():
         ax2.plot([1.8, 9], [y, y], 'k-', linewidth=0.8, zorder=0.5)
         ax2.text(0.1, y, lbl, fontsize=8, va='center', fontfamily='serif')
 
-    # Custom State Prep
+    # State preparation
     for y in [5, 4]:
         ax2.add_patch(FancyBboxPatch((2.0, y-0.25), 0.8, 0.5, boxstyle="round,pad=0.05", fc='#E1BEE7', ec='#6A1B9A', lw=1))
         ax2.text(2.4, y, '$\\mathcal{A}$', fontsize=9, ha='center', va='center', fontweight='bold')
@@ -444,7 +444,7 @@ def generate_circuit_walkthrough_figs():
     for y, lbl in qubits.items():
         ax.plot([-0.1, 5.7], [y, y], 'k-', lw=0.8, zorder=0.5)
         ax.text(-0.45, y, lbl, fontsize=9, va='center', fontfamily='serif')
-    ax.text(4.2, 1.65, 'Custom State Prep: $K=3$, $q=2$', fontsize=10, ha='center', fontweight='bold')
+    ax.text(4.2, 1.65, 'State Preparation: $K=3$, $q=2$', fontsize=10, ha='center', fontweight='bold')
 
     # Faithful K=3 instance of Algorithm 1 (Shukla-Vedula): X - Ry(theta0) - X - CH - X.
     # The construction acts on q1 = q_{l_1}; theta0 = -2 arccos sqrt(1/3).
